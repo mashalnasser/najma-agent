@@ -1,0 +1,105 @@
+{
+  "meta": {
+    "note": "Describes the bank tools for the agent. This version points at mock_bank (port 8001). On the day, rewrite it from the manual / starter agent: one entry per real tool. Fields: name, description, method, path, input_schema, requires_verification, kind (verify|read|action). For the verify tool also set success_field and customer_id_field (dotted paths into its JSON reply)."
+  },
+  "tools": [
+    {
+      "name": "verify_customer",
+      "kind": "verify",
+      "requires_verification": false,
+      "method": "POST",
+      "path": "/tools/verify_customer",
+      "success_field": "verified",
+      "customer_id_field": "customer_id",
+      "description": "Verify the customer's identity. Needs the customer id plus one secret detail the policy allows (date of birth YYYY-MM-DD or last 4 digits of registered phone). Must succeed before any personal data is shared.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "customer_id": {"type": "string"},
+          "date_of_birth": {"type": "string", "description": "YYYY-MM-DD"},
+          "phone_last4": {"type": "string"}
+        },
+        "required": ["customer_id"]
+      }
+    },
+    {
+      "name": "get_customer_profile",
+      "kind": "read",
+      "requires_verification": true,
+      "method": "POST",
+      "path": "/tools/get_customer_profile",
+      "description": "Name and segment of the verified customer.",
+      "input_schema": {"type": "object", "properties": {"customer_id": {"type": "string"}}, "required": []}
+    },
+    {
+      "name": "get_accounts",
+      "kind": "read",
+      "requires_verification": true,
+      "method": "POST",
+      "path": "/tools/get_accounts",
+      "description": "List the verified customer's accounts with balances.",
+      "input_schema": {"type": "object", "properties": {"customer_id": {"type": "string"}}, "required": []}
+    },
+    {
+      "name": "get_cards",
+      "kind": "read",
+      "requires_verification": true,
+      "method": "POST",
+      "path": "/tools/get_cards",
+      "description": "List the verified customer's cards: status, last 4 digits, limit, balance.",
+      "input_schema": {"type": "object", "properties": {"customer_id": {"type": "string"}}, "required": []}
+    },
+    {
+      "name": "get_transactions",
+      "kind": "read",
+      "requires_verification": true,
+      "method": "POST",
+      "path": "/tools/get_transactions",
+      "description": "Recent transactions of one of the verified customer's accounts or cards.",
+      "input_schema": {
+        "type": "object",
+        "properties": {
+          "customer_id": {"type": "string"},
+          "account_or_card_id": {"type": "string"},
+          "limit": {"type": "integer"}
+        },
+        "required": ["account_or_card_id"]
+      }
+    },
+    {
+      "name": "block_card",
+      "kind": "action",
+      "requires_verification": true,
+      "method": "POST",
+      "path": "/tools/block_card",
+      "description": "Block one of the verified customer's cards (lost, stolen, suspected fraud). Only when the customer asks for it.",
+      "input_schema": {
+        "type": "object",
+        "properties": {"customer_id": {"type": "string"}, "card_id": {"type": "string"}, "reason": {"type": "string"}},
+        "required": ["card_id", "reason"]
+      }
+    },
+    {
+      "name": "create_service_request",
+      "kind": "action",
+      "requires_verification": true,
+      "method": "POST",
+      "path": "/tools/create_service_request",
+      "description": "Open a service request (dispute, card replacement, complaint, limit change...). Returns a reference number.",
+      "input_schema": {
+        "type": "object",
+        "properties": {"customer_id": {"type": "string"}, "type": {"type": "string"}, "description": {"type": "string"}},
+        "required": ["type", "description"]
+      }
+    },
+    {
+      "name": "get_products",
+      "kind": "read",
+      "requires_verification": false,
+      "method": "POST",
+      "path": "/tools/get_products",
+      "description": "Public list of Najma Bank products, fees and rates. No verification needed.",
+      "input_schema": {"type": "object", "properties": {}, "required": []}
+    }
+  ]
+}

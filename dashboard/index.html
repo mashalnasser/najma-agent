@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Najma Agent · Team Dashboard</title>
+<style>
+.viz-root{color-scheme:light;--surface-0:#f6f7f9;--surface-1:#ffffff;--border:#e3e6eb;--text-primary:#191919;--text-secondary:#666666;--series-1:#257de0;--good:#008a17;--warn:#b26b00;--crit:#d02c2d;--chip:#eef3fb}
+@media (prefers-color-scheme:dark){:root .viz-root{color-scheme:dark;--surface-0:#111214;--surface-1:#191919;--border:#2c2f34;--text-primary:#efefef;--text-secondary:#9c9c9c;--series-1:#338ced;--good:#0aac23;--warn:#e0a030;--crit:#eb6263;--chip:#1f2a3a}}
+*{box-sizing:border-box}
+body{margin:0;font:14px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Tahoma,sans-serif}
+.viz-root{background:var(--surface-0);color:var(--text-primary);min-height:100vh;padding:20px 24px 40px}
+header{display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+h1{font-size:20px;margin:0}
+h2{font-size:14px;margin:0 0 10px;color:var(--text-secondary);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.muted{color:var(--text-secondary)}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button,input,textarea{font:inherit;color:inherit;background:var(--surface-1);border:1px solid var(--border);border-radius:8px;padding:6px 10px}
+button{cursor:pointer}button.primary{background:var(--series-1);color:#fff;border-color:var(--series-1)}
+.grid{display:grid;gap:12px}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(150px,1fr));margin-bottom:12px}
+.card{background:var(--surface-1);border:1px solid var(--border);border-radius:12px;padding:14px 16px}
+.kpi .v{font-size:26px;font-weight:650;font-variant-numeric:tabular-nums}
+.kpi .l{color:var(--text-secondary);font-size:12px}
+.two{grid-template-columns:1fr 1fr}@media(max-width:900px){.two{grid-template-columns:1fr}}
+.bar-row{display:grid;grid-template-columns:150px 1fr 48px;align-items:center;gap:8px;margin:6px 0}
+.bar-track{height:14px;position:relative}
+.bar{height:14px;background:var(--series-1);border-radius:0 4px 4px 0;min-width:2px}
+.bar-row .n{text-align:right;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{color:var(--text-secondary);font-weight:600}
+tr.turn{cursor:pointer}tr.turn:hover{background:var(--chip)}
+.chip{display:inline-block;padding:1px 8px;border-radius:99px;background:var(--chip);font-size:12px;white-space:nowrap}
+.ok{color:var(--good)}.bad{color:var(--crit)}.slow{color:var(--warn)}
+.trace{white-space:pre-wrap;font:12px/1.4 ui-monospace,Menlo,monospace;background:var(--surface-0);border-radius:8px;padding:10px;max-height:340px;overflow:auto}
+.chat{display:flex;flex-direction:column;gap:8px;max-height:420px;overflow:auto;padding:4px}
+.msg{padding:8px 12px;border-radius:12px;max-width:85%;white-space:pre-wrap}
+.msg.u{align-self:flex-end;background:var(--series-1);color:#fff}
+.msg.a{align-self:flex-start;background:var(--chip)}
+[dir=auto]{unicode-bidi:plaintext}
+</style>
+</head>
+<body>
+<div class="viz-root">
+<header>
+  <h1>Najma Bank Agent</h1>
+  <span class="muted" id="health">checking…</span>
+  <div class="row" style="margin-left:auto">
+    <label class="muted" for="src">Show</label>
+    <select id="src"><option value="">All traffic</option><option value="live">Live (grader / chat)</option><option value="eval">Practice runs</option><option value="dash">Dashboard chat</option></select>
+    <button id="refresh">Refresh</button>
+    <button id="clear">Clear this view</button>
+  </div>
+</header>
+
+<section class="grid kpis" id="kpis"></section>
+
+<section class="grid two">
+  <div class="card">
+    <h2>Actions chosen</h2>
+    <div id="actions"></div>
+    <p class="muted" id="acc" style="margin:10px 0 0"></p>
+  </div>
+  <div class="card">
+    <h2>Try the agent</h2>
+    <div class="row" style="margin-bottom:8px"><span class="muted">Conversation</span><code id="convid"></code><button id="newconv">New conversation</button></div>
+    <div class="chat" id="chat"></div>
+    <form id="send" class="row" style="margin-top:8px">
+      <input id="text" dir="auto" style="flex:1" placeholder="Write as a customer, English or Arabic… / اكتب كعميل">
+      <button class="primary">Send</button>
+    </form>
+  </div>
+</section>
+
+<section class="card" style="margin-top:12px">
+  <h2>Recent turns <span class="muted" style="text-transform:none;font-weight:400">(click a row for the full trace)</span></h2>
+  <div style="overflow:auto"><table>
+    <thead><tr><th>Time</th><th>Case / conv</th><th>Customer</th><th>Action</th><th>Reply</th><th>Secs</th><th>Verified</th><th>Tools</th></tr></thead>
+    <tbody id="turns"></tbody>
+  </table></div>
+</section>
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ORDER = ["answer","open_service_request","ask_question","handover","decline"];
+let conv = "dash-" + Math.random().toString(36).slice(2, 8);
+$("#convid").textContent = conv;
+
+async function j(url, opt){ const r = await fetch(url, opt); return r.json(); }
+
+function kpi(label, value, cls=""){ return `<div class="card kpi"><div class="v ${cls}">${value}</div><div class="l">${label}</div></div>`; }
+
+async function load(){
+  const src = $("#src").value, q = src ? `?source=${src}` : "";
+  const [s, turns] = await Promise.all([j("/api/stats"+q), j("/api/turns"+(q?q+"&":"?")+"limit=150")]);
+  $("#kpis").innerHTML =
+    kpi("Turns", s.turns) + kpi("Conversations", s.conversations) +
+    kpi("Avg reply time (s)", s.avg_latency, s.avg_latency > 20 ? "slow" : "") +
+    kpi("p95 reply time (s)", s.p95_latency, s.p95_latency > 30 ? "slow" : "") +
+    kpi("Over 60s (scored 0)", s.over_60s, s.over_60s ? "bad" : "ok") +
+    kpi("Errors", s.errors, s.errors ? "bad" : "ok") +
+    kpi("Unverified data calls blocked", s.blocked_calls) +
+    kpi("Arabic / English", `${s.languages.ar||0} / ${s.languages.en||0}`);
+
+  const max = Math.max(1, ...Object.values(s.actions));
+  const keys = [...ORDER, ...Object.keys(s.actions).filter(k => !ORDER.includes(k))];
+  $("#actions").innerHTML = keys.map(k => {
+    const n = s.actions[k] || 0;
+    return `<div class="bar-row" title="${esc(k)}: ${n} turns"><span>${esc(k)}</span><div class="bar-track"><div class="bar" style="width:${n/max*100}%"></div></div><span class="n">${n}</span></div>`;
+  }).join("");
+  $("#acc").textContent = s.action_accuracy == null ? "Run a practice set to see action accuracy."
+    : `Practice action accuracy: ${(s.action_accuracy*100).toFixed(1)}% of ${s.graded} graded turns · tokens in ${s.tokens_in.toLocaleString()} (cached ${s.cache_read.toLocaleString()}) · out ${s.tokens_out.toLocaleString()}`;
+
+  $("#turns").innerHTML = turns.map(t => {
+    const tools = JSON.parse(t.tool_calls || "[]");
+    const exp = t.expected_action ? (t.expected_action === t.action ? ` <span class="ok">✓</span>` : ` <span class="bad">✗ exp ${esc(t.expected_action)}</span>`) : "";
+    const lat = t.latency > 30 ? "slow" : "";
+    return `<tr class="turn" data-id="${t.id}">
+      <td>${new Date(t.ts*1000).toLocaleTimeString()}</td>
+      <td>${esc(t.case_id || t.conversation_id)}</td>
+      <td dir="auto">${esc(t.message).slice(0,120)}</td>
+      <td><span class="chip">${esc(t.action)}</span>${exp}${t.error ? ` <span class="bad">error</span>` : ""}</td>
+      <td dir="auto">${esc(t.reply).slice(0,160)}</td>
+      <td class="${lat}">${t.latency}</td>
+      <td>${t.verified ? "yes" : "no"}${t.blocked_calls ? ` · ${t.blocked_calls} blocked` : ""}</td>
+      <td>${tools.map(x => esc(x.tool)).join(", ")}</td></tr>
+      <tr class="detail" id="d${t.id}" hidden><td colspan="8"><div class="trace">${esc(
+        `REASON: ${t.reason}\nSTEPS: ${t.steps}   tokens in/out: ${t.input_tokens}/${t.output_tokens} (cache read ${t.cache_read_tokens})\n` +
+        (t.error ? `ERROR: ${t.error}\n` : "") + `\nCUSTOMER:\n${t.message}\n\nREPLY:\n${t.reply}\n\nTOOLS:\n` +
+        tools.map(x => `- ${x.tool} ${JSON.stringify(x.input)} ${x.error ? "[ERROR]" : ""} ${x.ms}ms\n  ${x.output}`).join("\n"))}</div></td></tr>`;
+  }).join("");
+  document.querySelectorAll("tr.turn").forEach(r => r.onclick = () => { const d = $("#d"+r.dataset.id); d.hidden = !d.hidden; });
+}
+
+async function health(){
+  try { const h = await j("/health"); $("#health").textContent = `${h.model} · effort ${h.effort} · ${h.tools.length} tools · ${h.policy_files} policy files`; }
+  catch { $("#health").textContent = "agent not reachable"; }
+}
+
+$("#send").onsubmit = async e => {
+  e.preventDefault();
+  const text = $("#text").value.trim(); if (!text) return;
+  $("#text").value = "";
+  $("#chat").insertAdjacentHTML("beforeend", `<div class="msg u" dir="auto">${esc(text)}</div>`);
+  const t0 = performance.now();
+  const r = await j("/chat", {method:"POST", headers:{"Content-Type":"application/json"}, body: JSON.stringify({conversation_id: conv, message: text, _source: "dash"})});
+  $("#chat").insertAdjacentHTML("beforeend", `<div class="msg a" dir="auto">${esc(r.reply)}\n<span class="muted" style="font-size:12px">${esc(r.action)} · ${((performance.now()-t0)/1000).toFixed(1)}s</span></div>`);
+  $("#chat").scrollTop = 1e9; load();
+};
+$("#newconv").onclick = () => { conv = "dash-" + Math.random().toString(36).slice(2, 8); $("#convid").textContent = conv; $("#chat").innerHTML = ""; };
+$("#refresh").onclick = load; $("#src").onchange = load;
+$("#clear").onclick = async () => { await fetch("/api/turns" + ($("#src").value ? "?source=" + $("#src").value : ""), {method:"DELETE"}); load(); };
+health(); load(); setInterval(load, 5000);
+</script>
+</body>
+</html>

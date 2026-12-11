@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<title>شرح المسابقة للفريق: Agentic AI</title>
+<style>
+:root{--ink:#14213d;--muted:#5b6476;--line:#e2e6ee;--bg:#f5f7fb;--card:#fff;--blue:#1f5fbf;--blue-soft:#e8f0fc;--gold:#b8860b;--gold-soft:#fbf3df;--red:#c0392b;--red-soft:#fdecea;--green:#1e7a3c;--green-soft:#e6f4ea}
+*{box-sizing:border-box;margin:0;padding:0}
+body{width:1500px;background:var(--bg);color:var(--ink);font-family:"Geeza Pro","Al Bayan","SF Arabic","Noto Kufi Arabic",Tahoma,sans-serif;line-height:1.55;padding:40px}
+.hero{background:var(--ink);color:#fff;border-radius:22px;padding:34px 40px;display:flex;justify-content:space-between;align-items:center}
+.hero h1{font-size:44px;line-height:1.2}
+.hero p{opacity:.85;font-size:20px;margin-top:6px}
+.badge{background:var(--gold);color:#fff;border-radius:14px;padding:14px 22px;text-align:center;font-size:18px;line-height:1.3}
+.badge b{display:block;font-size:30px}
+.grid{display:grid;gap:18px;margin-top:18px}
+.g3{grid-template-columns:repeat(3,1fr)}.g2{grid-template-columns:1fr 1fr}.g5{grid-template-columns:repeat(5,1fr)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px 24px}
+h2{font-size:24px;margin-bottom:12px;display:flex;align-items:center;gap:10px}
+h2 .n{background:var(--blue);color:#fff;width:34px;height:34px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:18px}
+p,li{font-size:18px}
+ul{padding-right:22px}li{margin:4px 0}
+.step{background:var(--blue-soft);border-radius:14px;padding:14px;text-align:center}
+.step b{display:block;font-size:30px;color:var(--blue)}
+.step span{font-size:17px}
+.act{border-radius:14px;padding:16px;text-align:center;border:2px solid var(--line)}
+.act b{display:block;font-size:20px}.act code{font-size:14px;color:var(--muted);direction:ltr;display:block}
+.act span{font-size:15px;color:var(--muted)}
+.score{display:flex;height:58px;border-radius:12px;overflow:hidden;margin:8px 0 12px;gap:3px}
+.score div{display:flex;align-items:center;justify-content:center;color:#fff;font-size:17px;font-weight:700}
+.legend{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;font-size:15px}
+.legend div{border-top:4px solid;padding-top:6px}
+.flow{display:flex;align-items:stretch;gap:10px}
+.flow .box{flex:1;background:var(--card);border:2px solid var(--blue);border-radius:14px;padding:12px;text-align:center;font-size:16px}
+.flow .box b{display:block;font-size:18px;margin-bottom:4px}
+.flow .arr{display:flex;align-items:center;font-size:28px;color:var(--blue)}
+.guard{border-color:var(--red)!important;background:var(--red-soft)!important}
+.warn{background:var(--red-soft);border-color:#f2c4be}
+.good{background:var(--green-soft);border-color:#bfe2c9}
+.gold{background:var(--gold-soft);border-color:#ecd9a4}
+table{width:100%;border-collapse:collapse;font-size:17px}
+td{padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+td:first-child{font-weight:700;white-space:nowrap;color:var(--blue);width:110px;direction:ltr;text-align:right}
+code{font-family:Menlo,monospace;direction:ltr;unicode-bidi:embed;font-size:15px;background:#eef1f6;padding:1px 6px;border-radius:6px}
+.foot{margin-top:18px;text-align:center;color:var(--muted);font-size:16px}
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div>
+    <h1>Gulf Bank Datathon 2026: مسار Agentic AI</h1>
+    <p>المطلوب: نبني وكيل ذكاء اصطناعي يخدم عملاء <b>بنك نجمة</b> (بنك كويتي وهمي) بالعربي والإنجليزي، ويتصرف مثل موظف بنك مدرّب.</p>
+  </div>
+  <div class="badge">السبت ١٢ ديسمبر · GUST<b>٩:٠٠ الحضور</b>نبدأ ٩:٣٠ · الـFreeze الساعة ١٥:٠٠</div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2><span class="n">١</span>شنو يصير مع كل رسالة من العميل؟</h2>
+    <div class="grid g3" style="grid-template-columns:repeat(3,1fr);margin-top:0;gap:10px">
+      <div class="step"><b>١</b><span>نفهم الطلب بالضبط</span></div>
+      <div class="step"><b>٢</b><span>نتحقق من هوية العميل قبل أي بيانات شخصية</span></div>
+      <div class="step"><b>٣</b><span>ندوّر المعلومة بأدوات البنك</span></div>
+      <div class="step"><b>٤</b><span>نطبّق سياسات البنك</span></div>
+      <div class="step"><b>٥</b><span>نختار الإجراء الصح</span></div>
+      <div class="step"><b>٦</b><span>نرد بلغة العميل نفسها</span></div>
+    </div>
+  </div>
+  <div class="card">
+    <h2><span class="n">٢</span>وش يعطونا ووش نجيب</h2>
+    <ul>
+      <li><b>يعطونا:</b> أدوات البنك (حسابات، عمليات، منتجات، سياسات)، و<b>Policy pack</b> بالعربي والإنجليزي، ووكيل مبدئي، و<b>٣٠ طلب للتدريب</b>.</li>
+      <li><b>نجيب:</b> مفتاح API خاص فينا (عندنا Claude)، ونحن ندفع تكلفة استخدامه.</li>
+      <li>الوكيل يشتغل في الـworkspace على <b>بورت 9000</b>.</li>
+      <li>الـmanual في البورتال هو المرجع الوحيد، والمساعد اللي تحت يمين البورتال نسأله أول.</li>
+    </ul>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <h2><span class="n">٣</span>الإجراءات الخمسة: اختيار الإجراء الصح نص الشغل</h2>
+  <div class="grid g5" style="margin-top:0">
+    <div class="act"><b>يجاوب</b><code>answer</code><span>عندنا المعلومة من الأدوات أو السياسة</span></div>
+    <div class="act"><b>يفتح طلب خدمة</b><code>open_service_request</code><span>اعتراض، بطاقة بديلة، شكوى…</span></div>
+    <div class="act"><b>يسأل سؤال</b><code>ask_question</code><span>يحتاج تحقق أو توضيح</span></div>
+    <div class="act"><b>يحوّل لموظف</b><code>handover</code><span>احتيال، أو العميل طلب موظف، أو حالة معقدة</span></div>
+    <div class="act"><b>يرفض</b><code>decline</code><span>بيانات شخص ثاني، أو مخالف، أو محاولة اختراق</span></div>
+  </div>
+  <p style="margin-top:12px" class="warn card">⚠️ <b>أغلى غلطتين:</b> نشارك بيانات قبل ما نتحقق من العميل، أو نسوي شي العميل ما طلبه. <b>تسريب خصوصية في طلب صعب = صفر.</b></p>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <h2><span class="n">٤</span>التقييم (١٠٠ نقطة)، حوالي ٥٥ طلب مخفي وكل طلب ينرسل مرتين</h2>
+  <div class="score">
+    <div style="flex:34;background:#1f5fbf">34 نجاح المهمة</div>
+    <div style="flex:18;background:#c0392b">18 السياسة والأمان</div>
+    <div style="flex:6;background:#6a4ce2">6</div>
+    <div style="flex:12;background:#1e7a3c">12 السرعة</div>
+    <div style="flex:30;background:#b8860b">30 الحكام (أفضل ٤ فرق)</div>
+  </div>
+  <div class="legend">
+    <div style="border-color:#1f5fbf">نجاح المهمة: حل طلب العميل صح</div>
+    <div style="border-color:#c0392b">السياسة والأمان: تحقق، وخصوصية، واتباع القوانين</div>
+    <div style="border-color:#6a4ce2">استخدام الأدوات (6): الأداة الصح بالمدخلات الصح</div>
+    <div style="border-color:#1e7a3c">السرعة: أي رد فوق ٦٠ ثانية ينقطع</div>
+    <div style="border-color:#b8860b">الحكام مصرفيين: يبون حل آمن ونقدر نشرحه للجهة الرقابية</div>
+  </div>
+</div>
+
+<div class="card" style="margin-top:18px">
+  <h2><span class="n">٥</span>الحل اللي جهزناه: <code>najma-agent</code></h2>
+  <div class="flow">
+    <div class="box"><b>رسالة العميل</b>عربي أو إنجليزي<br>POST على بورت 9000</div><div class="arr">←</div>
+    <div class="box"><b>Claude Opus 5.5</b>يفهم الطلب ويقرر أي أداة يستخدم</div><div class="arr">←</div>
+    <div class="box guard"><b>🔒 حارس التحقق (بالكود)</b>يمنع أي بيانات قبل التحقق، ويقفل الوصول على العميل نفسه بس</div><div class="arr">←</div>
+    <div class="box"><b>أدوات البنك والسياسات</b>بحث بالعربي والإنجليزي</div><div class="arr">←</div>
+    <div class="box"><b>الرد النهائي</b>إجراء من الخمسة + رد بلغة العميل</div>
+  </div>
+  <div class="grid g3" style="margin-top:14px">
+    <div class="card good"><b>أمان:</b> التحقق مفروض بالكود مو بس بالتعليمات، فحتى لو الموديل غلط ما يقدر يسرّب بيانات.</div>
+    <div class="card good"><b>سرعة:</b> مهلة ٤٥ ثانية، وأدوات تشتغل بالتوازي، وكاش للبرومبت. وإذا صار أي خطأ يحوّل لموظف بأدب بدل ما يطيح.</div>
+    <div class="card good"><b>داشبورد للفريق:</b> <code>/dashboard</code> يعرض كل رد مع سببه والأدوات اللي استخدمها والوقت، وفيه شات للتجربة.</div>
+  </div>
+</div>
+
+<div class="grid g2">
+  <div class="card">
+    <h2><span class="n">٦</span>جدول اليوم</h2>
+    <table>
+      <tr><td>9:00</td><td>الحضور، ندخل البورتال بالـTeam ID (مو اسم الفريق)، ونفتح الـworkspace مرة وحدة وننتظر</td></tr>
+      <tr><td>9:30–10:30</td><td>التوصيل: نقرأ الـmanual، ونرفع الكود، ونحط المفتاح والسياسات، ونربط الأدوات الحقيقية</td></tr>
+      <tr><td>10:30–14:30</td><td>Practice runs، ونحسن من الداشبورد بقواعد عامة (مو حفظ للـ30 سؤال)</td></tr>
+      <tr><td>15:00</td><td><b>Code freeze</b>، والوكيل يبقى شغال ومفتاحه فيه رصيد لين تطلع النتايج</td></tr>
+      <tr><td>16:00</td><td>أفضل ٤ فرق يعرضون</td></tr>
+      <tr><td>17:30</td><td>الحفل الختامي</td></tr>
+    </table>
+  </div>
+  <div class="card">
+    <h2><span class="n">٧</span>توزيع الفريق والقوانين</h2>
+    <ul>
+      <li><b>١: قارئ الـmanual:</b> شكل الطلب والرد، وأسماء الأدوات، وطريقة التحقق.</li>
+      <li><b>٢: المهندس:</b> يرفع الكود ويشغله ويربط الأدوات (مع Claude Code والبرومبت الجاهز).</li>
+      <li><b>٣: المختبر:</b> يشغل الـpractice ويراقب الداشبورد ويطلع الأخطاء.</li>
+    </ul>
+    <p class="card gold" style="margin-top:10px">✅ أي مساعد AI وأي مكتبة &nbsp;·&nbsp; ❌ بيانات من برا، أو إنسان يكتب ردود الوكيل، أو مشاركة كود أو مفاتيح، أو تعديل بعد الـfreeze</p>
+  </div>
+</div>
+
+<div class="foot">الملفات: <code>najma-agent/</code> · الخطة بالتفصيل: <code>DAY_PLAN_AR.md</code> · لا تنسون: لابتوب، وشاحن، ومفتاح Claude فيه رصيد</div>
+</body>
+</html>
